@@ -5,13 +5,37 @@ const TABLE = "workout_logs";
 
 export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
+// Link z maila (reset hasła) wraca do appki z danymi w adresie po "#".
+// Odczytujemy je od razu przy starcie - Supabase po chwili czyści adres.
+const linkParams = new URLSearchParams(window.location.hash.slice(1));
+export const openedFromRecoveryLink = linkParams.get("type") === "recovery";
+export const recoveryLinkError = linkParams.get("error_code") || linkParams.get("error") || null;
+
 // Jeden klient na całą appkę. Sesja logowania zapisuje się w localStorage,
 // więc po zamknięciu i otwarciu appki nie trzeba logować się ponownie.
+// flowType "implicit": link z maila działa też w innej przeglądarce niż ta,
+// w której o niego poproszono (na iPhonie link otwiera Safari, nie appkę).
 export const supabase = isSupabaseConfigured
   ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit" },
     })
   : null;
+
+function appUrl() {
+  return window.location.origin + window.location.pathname;
+}
+
+// Wysyła maila z linkiem do ustawienia nowego hasła.
+export async function sendPasswordReset(email) {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: appUrl() });
+  if (error) throw error;
+}
+
+// Ustawia nowe hasło zalogowanej (przez link z maila) osobie.
+export async function setNewPassword(password) {
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) throw error;
+}
 
 // Wszystkie treningi zalogowanej osoby jako { "1-A": {...}, "1-B": {...} }.
 // Filtrowania po użytkowniku nie trzeba - baza sama zwraca tylko Twoje wiersze (RLS).
@@ -55,5 +79,7 @@ export function describeAuthError(error) {
   if (/password should be at least/i.test(message)) return "Hasło musi mieć co najmniej 6 znaków.";
   if (/rate limit/i.test(message)) return "Za dużo prób. Odczekaj chwilę i spróbuj ponownie.";
   if (/fetch|network/i.test(message)) return "Brak połączenia z internetem.";
+  if (/different from the old/i.test(message)) return "Nowe hasło musi być inne niż poprzednie.";
+  if (/expired|invalid.*(token|link)/i.test(message)) return "Link wygasł. Wyślij nowy z ekranu logowania.";
   return message || "Coś poszło nie tak. Spróbuj ponownie.";
 }

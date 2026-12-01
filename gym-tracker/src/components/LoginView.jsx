@@ -1,16 +1,27 @@
 import { useState } from "react";
 import Logo from "./Logo";
-import { describeAuthError, supabase } from "../sync/supabase";
+import { describeAuthError, recoveryLinkError, sendPasswordReset, supabase } from "../sync/supabase";
 
 // Logowanie emailem i hasłem. Hasło (a nie link w mailu), bo na iPhonie
 // link z maila otwiera Safari, a nie zainstalowaną appkę.
+const TITLES = { signin: "Zaloguj się", signup: "Załóż konto", reset: "Nowe hasło" };
+const SUBMIT_LABELS = { signin: "Zaloguj się", signup: "Załóż konto", reset: "Wyślij link" };
+
 function LoginView({ onUseLocal }) {
-  const [mode, setMode] = useState("signin"); // "signin" | "signup"
+  const [mode, setMode] = useState(recoveryLinkError ? "reset" : "signin"); // "signin" | "signup" | "reset"
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(
+    recoveryLinkError ? "Link z maila wygasł albo był już użyty. Wyślij nowy poniżej." : ""
+  );
   const [info, setInfo] = useState("");
+
+  function switchMode(next) {
+    setMode(next);
+    setError("");
+    setInfo("");
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -18,7 +29,12 @@ function LoginView({ onUseLocal }) {
     setError("");
     setInfo("");
     try {
-      if (mode === "signin") {
+      if (mode === "reset") {
+        await sendPasswordReset(email);
+        setInfo(
+          `Wysłaliśmy link na ${email}. Otwórz go (otworzy się w Safari) i ustaw nowe hasło. Potem wróć do appki i zaloguj się nowym hasłem.`
+        );
+      } else if (mode === "signin") {
         const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
         if (authError) throw authError;
         // Po udanym logowaniu App sam przełączy widok (onAuthStateChange).
@@ -50,7 +66,10 @@ function LoginView({ onUseLocal }) {
       </div>
 
       <form className="login-form" onSubmit={handleSubmit}>
-        <h2>{mode === "signin" ? "Zaloguj się" : "Załóż konto"}</h2>
+        <h2>{TITLES[mode]}</h2>
+        {mode === "reset" && (
+          <p className="small muted">Wpisz email swojego konta. Wyślemy link do ustawienia nowego hasła.</p>
+        )}
         <label htmlFor="login-email">Email</label>
         <input
           id="login-email"
@@ -60,31 +79,43 @@ function LoginView({ onUseLocal }) {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
-        <label htmlFor="login-password">Hasło</label>
-        <input
-          id="login-password"
-          type="password"
-          autoComplete={mode === "signin" ? "current-password" : "new-password"}
-          minLength={6}
-          required
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
+        {mode !== "reset" && (
+          <>
+            <label htmlFor="login-password">Hasło</label>
+            <input
+              id="login-password"
+              type="password"
+              autoComplete={mode === "signin" ? "current-password" : "new-password"}
+              minLength={6}
+              required
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+          </>
+        )}
+        {mode === "signin" && (
+          <button type="button" className="link-button forgot-link" onClick={() => switchMode("reset")}>
+            Nie pamiętasz hasła?
+          </button>
+        )}
         {error && <p className="form-error">{error}</p>}
         {info && <p className="callout success">{info}</p>}
         <button type="submit" className="primary wide" disabled={busy}>
-          {busy ? "Chwila…" : mode === "signin" ? "Zaloguj się" : "Załóż konto"}
+          {busy ? "Chwila…" : SUBMIT_LABELS[mode]}
         </button>
-        <button
-          type="button"
-          className="link-button center"
-          onClick={() => {
-            setMode(mode === "signin" ? "signup" : "signin");
-            setError("");
-          }}
-        >
-          {mode === "signin" ? "Nie masz konta? Załóż je" : "Masz już konto? Zaloguj się"}
-        </button>
+        {mode === "reset" ? (
+          <button type="button" className="link-button center" onClick={() => switchMode("signin")}>
+            Wróć do logowania
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="link-button center"
+            onClick={() => switchMode(mode === "signin" ? "signup" : "signin")}
+          >
+            {mode === "signin" ? "Nie masz konta? Załóż je" : "Masz już konto? Zaloguj się"}
+          </button>
+        )}
       </form>
 
       <button type="button" className="link-button center" onClick={onUseLocal}>

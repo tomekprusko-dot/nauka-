@@ -1151,3 +1151,13 @@ button:focus-visible {
 .reuse p {
   margin: 6px 0 0;
 }
+
+/* ---------- Reset hasła ---------- */
+.forgot-link {
+  align-self: flex-end;
+  font-size: 0.85rem;
+}
+
+.login-form p {
+  margin: 0;
+}
