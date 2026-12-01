@@ -3,10 +3,10 @@ import { Fixture } from "@/lib/types";
 /**
  * Pełny terminarz sezonu PKO BP Ekstraklasa 2026/27 — 18 drużyn, 34 kolejki
  * (podwójny system kołowy: każda drużyna gra z każdą inną raz u siebie i raz
- * na wyjeździe). Kolejki 1-17 to prawdziwe pary i terminy (sezon ruszył 24
- * lipca 2026), zebrane z publicznych źródeł — kolejki 1-15 mają już wyniki
- * w tabeli `results` w bazie, kolejki 16-17 są dopiero do wytypowania (wyniki
- * dojdą, gdy zostaną rozegrane). Kolejka 18+ jest nadal wygenerowana
+ * na wyjeździe). Kolejki 1-18 to prawdziwe pary i terminy (sezon ruszył 24
+ * lipca 2026), zebrane z publicznych źródeł — kolejki 1-16 mają już wyniki
+ * w tabeli `results` w bazie, kolejki 17-18 są dopiero do wytypowania (wyniki
+ * dojdą, gdy zostaną rozegrane). Kolejka 19+ jest nadal wygenerowana
  * algorytmem "koła" jako przykładowa — podmień na oficjalny terminarz
  * PZPN/Ekstraklasa.org, gdy zbliży się jej termin.
  */
@@ -173,15 +173,15 @@ export const fixtures: Fixture[] = [
   { id: "r17-7", matchday: 17, homeTeamId: "pogon", awayTeamId: "gornik-zabrze", kickoff: "2026-12-06T13:45:00Z" },
   { id: "r17-8", matchday: 17, homeTeamId: "piast", awayTeamId: "jagiellonia", kickoff: "2026-12-06T16:30:00Z" },
   { id: "r17-9", matchday: 17, homeTeamId: "wisla-plock", awayTeamId: "slask", kickoff: "2026-12-07T18:00:00Z" },
-  { id: "md18-1", matchday: 18, homeTeamId: "gornik-zabrze", awayTeamId: "legia", kickoff: "2026-12-26T17:00:00Z" },
-  { id: "md18-2", matchday: 18, homeTeamId: "pogon", awayTeamId: "lech", kickoff: "2026-12-26T17:00:00Z" },
-  { id: "md18-3", matchday: 18, homeTeamId: "korona", awayTeamId: "rakow", kickoff: "2026-12-26T17:00:00Z" },
-  { id: "md18-4", matchday: 18, homeTeamId: "motor-lublin", awayTeamId: "wisla-krakow", kickoff: "2026-12-26T17:00:00Z" },
-  { id: "md18-5", matchday: 18, homeTeamId: "widzew", awayTeamId: "slask", kickoff: "2026-12-26T17:00:00Z" },
-  { id: "md18-6", matchday: 18, homeTeamId: "radomiak", awayTeamId: "wieczysta", kickoff: "2026-12-26T17:00:00Z" },
-  { id: "md18-7", matchday: 18, homeTeamId: "zaglebie-lubin", awayTeamId: "cracovia", kickoff: "2026-12-26T17:00:00Z" },
-  { id: "md18-8", matchday: 18, homeTeamId: "wisla-plock", awayTeamId: "jagiellonia", kickoff: "2026-12-26T17:00:00Z" },
-  { id: "md18-9", matchday: 18, homeTeamId: "piast", awayTeamId: "gks-katowice", kickoff: "2026-12-26T17:00:00Z" },
+  { id: "r18-1", matchday: 18, homeTeamId: "wisla-plock", awayTeamId: "rakow", kickoff: "2026-12-11T17:00:00Z" },
+  { id: "r18-2", matchday: 18, homeTeamId: "legia", awayTeamId: "pogon", kickoff: "2026-12-11T19:30:00Z" },
+  { id: "r18-3", matchday: 18, homeTeamId: "wieczysta", awayTeamId: "radomiak", kickoff: "2026-12-12T13:45:00Z" },
+  { id: "r18-4", matchday: 18, homeTeamId: "motor-lublin", awayTeamId: "widzew", kickoff: "2026-12-12T16:30:00Z" },
+  { id: "r18-5", matchday: 18, homeTeamId: "slask", awayTeamId: "gornik-zabrze", kickoff: "2026-12-12T19:15:00Z" },
+  { id: "r18-6", matchday: 18, homeTeamId: "cracovia", awayTeamId: "lech", kickoff: "2026-12-13T13:45:00Z" },
+  { id: "r18-7", matchday: 18, homeTeamId: "korona", awayTeamId: "jagiellonia", kickoff: "2026-12-13T11:15:00Z" },
+  { id: "r18-8", matchday: 18, homeTeamId: "gks-katowice", awayTeamId: "wisla-krakow", kickoff: "2026-12-13T16:30:00Z" },
+  { id: "r18-9", matchday: 18, homeTeamId: "piast", awayTeamId: "zaglebie-lubin", kickoff: "2026-12-14T18:00:00Z" },
   { id: "md19-1", matchday: 19, homeTeamId: "legia", awayTeamId: "pogon", kickoff: "2027-01-02T17:00:00Z" },
   { id: "md19-2", matchday: 19, homeTeamId: "gornik-zabrze", awayTeamId: "korona", kickoff: "2027-01-02T17:00:00Z" },
   { id: "md19-3", matchday: 19, homeTeamId: "lech", awayTeamId: "motor-lublin", kickoff: "2027-01-02T17:00:00Z" },
