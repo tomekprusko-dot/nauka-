@@ -7,11 +7,19 @@ import MoreView from "./components/MoreView";
 import RestTimer from "./components/RestTimer";
 import SyncBadge from "./components/SyncBadge";
 import LoginView from "./components/LoginView";
+import NewPasswordView from "./components/NewPasswordView";
 import InstallHint from "./components/InstallHint";
 import Logo from "./components/Logo";
 import { emptyData, loadData, saveData, SETTINGS_KEY } from "./utils/storage";
 import { unlockAudio } from "./utils/sound";
-import { fetchAllLogs, isSupabaseConfigured, subscribeToChanges, supabase, writeLog } from "./sync/supabase";
+import {
+  fetchAllLogs,
+  isSupabaseConfigured,
+  openedFromRecoveryLink,
+  subscribeToChanges,
+  supabase,
+  writeLog,
+} from "./sync/supabase";
 import { clearDirty, createSyncQueue } from "./sync/syncQueue";
 import { EDITABLE_FIELDS, findNextSession, getSession, getSessionExerciseIds, sessionKey } from "./utils/training";
 import { EXERCISES } from "./data/plan";
@@ -63,6 +71,9 @@ function App() {
   const queueRef = useRef(null);
   const userNavigatedRef = useRef(false);
 
+  // Otwarto link "nowe hasło" z maila - zanim pokażemy treningi, prosimy o nowe hasło.
+  const [passwordRecovery, setPasswordRecovery] = useState(openedFromRecoveryLink);
+
   const userId = session?.user?.id ?? null;
 
   useEffect(() => {
@@ -74,7 +85,8 @@ function App() {
   useEffect(() => {
     if (!supabase) return undefined;
     supabase.auth.getSession().then(({ data: result }) => setSession(result.session ?? null));
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, newSession) => {
+      if (event === "PASSWORD_RECOVERY") setPasswordRecovery(true);
       setSession(newSession ?? null);
     });
     return () => listener.subscription.unsubscribe();
@@ -372,6 +384,10 @@ function App() {
         <Logo size={96} />
       </div>
     );
+  }
+
+  if (passwordRecovery && session) {
+    return <NewPasswordView onDone={() => setPasswordRecovery(false)} />;
   }
 
   if (!localMode && session === null) {
